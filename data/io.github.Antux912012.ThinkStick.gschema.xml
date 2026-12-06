@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="io.github.Antux912012.ThinkStick" path="/io/github/Antux912012/ThinkStick/">
+    <key name="run-in-background" type="b">
+      <default>true</default>
+      <summary>Keep running in the background when window is closed</summary>
+    </key>
+    <key name="autostart-enabled" type="b">
+      <default>false</default>
+      <summary>Start automatically on login</summary>
+    </key>
+    <key name="show-panel-indicator" type="b">
+      <default>true</default>
+      <summary>Show status indicator in GNOME panel</summary>
+    </key>
+    <key name="trackpoint-enabled" type="b">
+      <default>true</default>
+      <summary>Desired TrackPoint enabled state</summary>
+    </key>
+    <key name="trackpoint-preset" type="s">
+      <choices>
+        <choice value="precision"/>
+        <choice value="balanced"/>
+        <choice value="fast"/>
+        <choice value="custom"/>
+      </choices>
+      <default>'balanced'</default>
+      <summary>Active TrackPoint sensitivity preset</summary>
+    </key>
+  </schema>
+</schemalist>

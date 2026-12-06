@@ -1,0 +1,28 @@
+Source: think-stick
+Section: utils
+Priority: optional
+Maintainer: Antonio De Gaetano <antux912012@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 14),
+ gettext,
+ libadwaita-1-dev (>= 1.8),
+ libglib2.0-dev (>= 2.80),
+ libgtk-4-dev (>= 4.18),
+ meson (>= 0.62.0),
+ ninja-build,
+ pkgconf,
+ valac,
+Standards-Version: 4.7.0
+Homepage: https://github.com/Antux912012/Think-stick
+Rules-Requires-Root: no
+
+Package: think-stick
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+ pkexec | policykit-1,
+Description: ThinkPad TrackPoint & Touchpad Manager for GNOME Wayland
+ Think-stick is a native GTK4 and Libadwaita utility for tuning ThinkPad
+ TrackPoint sensitivity, acceleration profiles, middle-button scroll,
+ Touchpad settings, hardware TrackPoint inhibition, and GNOME panel status.

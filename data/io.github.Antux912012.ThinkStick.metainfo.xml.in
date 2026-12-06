@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.Antux912012.ThinkStick</id>
+  <name>Think-stick</name>
+  <summary>Tune ThinkPad TrackPoint sensitivity, behavior, and touchpad on Wayland</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.antux912012">
+    <name>Antonio De Gaetano</name>
+  </developer>
+  <launchable type="desktop-id">io.github.Antux912012.ThinkStick.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <url type="homepage">https://github.com/Antux912012/Think-stick</url>
+  <url type="bugtracker">https://github.com/Antux912012/Think-stick/issues</url>
+  <description>
+    <p>
+      Think-stick is a native GTK4 and Libadwaita utility for ThinkPad users on
+      GNOME Wayland. It provides an interactive animated TrackPoint visualizer,
+      live sensitivity and acceleration profile presets, middle-button scroll
+      controls, Touchpad tuning, and a GNOME panel indicator with background
+      and autostart support.
+    </p>
+    <p>
+      On native system packages (.deb, .rpm, AUR), Think-stick also provides
+      hardware TrackPoint enable/disable via Polkit-authorized sysfs input
+      inhibition.
+    </p>
+  </description>
+  <releases>
+    <release version="1.0.0" date="2026-12-06">
+      <description>
+        <p>Initial release of Think-stick with interactive TrackPoint visualizer, Wayland GSettings tuning, Polkit hardware inhibit helper, GNOME StatusNotifierItem panel indicator, and autostart support.</p>
+      </description>
+    </release>
+  </releases>
+</component>

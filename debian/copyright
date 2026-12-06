@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: think-stick
+Source: https://github.com/Antux912012/Think-stick
+
+Files: *
+Copyright: 2026 Antonio De Gaetano <antux912012@users.noreply.github.com>
+License: GPL-3.0-or-later
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in '/usr/share/common-licenses/GPL-3'.

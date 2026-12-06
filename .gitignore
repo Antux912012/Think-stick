@@ -1,0 +1,17 @@
+build/
+flatpak-build-dir/
+.flatpak-builder/
+repo/
+parts/
+stage/
+prime/
+obj-x86_64-linux-gnu/
+debian/think-stick/
+debian/.debhelper/
+debian/*.debhelper.log
+debian/*.substvars
+debian/files
+*.deb
+*.rpm
+*.snap
+*.flatpak

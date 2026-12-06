@@ -1,0 +1,10 @@
+/* Copyright (c) 2026 Antonio De Gaetano
+ * SPDX-License-Identifier: GPL-3.0-or-later */
+
+namespace ThinkStick.Config {
+    public const string APP_ID = @APP_ID@;
+    public const string VERSION = @VERSION@;
+    public const string GETTEXT_PACKAGE = @GETTEXT_PACKAGE@;
+    public const string LIBEXECDIR = @LIBEXECDIR@;
+    public const string RESOURCE_PATH = @RESOURCE_PATH@;
+}

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Think-stick
+GenericName=TrackPoint & Touchpad Manager
+Comment=Tune ThinkPad TrackPoint sensitivity, behavior, and touchpad on Wayland
+Exec=think-stick
+Icon=io.github.Antux912012.ThinkStick
+Terminal=false
+Type=Application
+Categories=Settings;HardwareSettings;GTK;
+Keywords=thinkpad;trackpoint;pointingstick;touchpad;sensitivity;wayland;
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;

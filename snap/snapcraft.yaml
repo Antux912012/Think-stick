@@ -1,0 +1,43 @@
+name: think-stick
+base: core26
+adopt-info: think-stick
+grade: stable
+confinement: strict
+icon: data/icons/io.github.Antux912012.ThinkStick_512x512.png
+
+platforms:
+  amd64:
+
+contact: https://github.com/Antux912012/Think-stick/issues
+issues: https://github.com/Antux912012/Think-stick/issues
+source-code: https://github.com/Antux912012/Think-stick
+website: https://github.com/Antux912012/Think-stick
+
+apps:
+  think-stick:
+    command: usr/bin/think-stick
+    common-id: io.github.Antux912012.ThinkStick
+    extensions: [gnome]
+    plugs:
+      - hardware-observe
+      - gsettings
+
+parts:
+  think-stick:
+    plugin: meson
+    source: .
+    meson-parameters:
+      - --prefix=/usr
+      - --buildtype=release
+    parse-info:
+      - usr/share/metainfo/io.github.Antux912012.ThinkStick.metainfo.xml
+    build-packages:
+      - desktop-file-utils
+      - gettext
+      - libadwaita-1-dev
+      - libglib2.0-dev
+      - libgtk-4-dev
+      - meson
+      - ninja-build
+      - pkg-config
+      - valac

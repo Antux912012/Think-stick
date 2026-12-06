@@ -1,0 +1,43 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+
+if [ "$#" -ne 2 ]; then
+    echo "Usage: thinkstick-inhibit-helper <inputN> <0|1>" >&2
+    exit 2
+fi
+
+DEV="$1"
+VAL="$2"
+
+case "$DEV" in
+    input[0-9]|input[0-9][0-9]|input[0-9][0-9][0-9]) ;;
+    *)
+        echo "Invalid input device name: $DEV" >&2
+        exit 2
+        ;;
+esac
+
+case "$VAL" in
+    0|1) ;;
+    *)
+        echo "Invalid inhibit value: $VAL" >&2
+        exit 2
+        ;;
+esac
+
+SYS_DIR="/sys/class/input/$DEV"
+if [ ! -d "$SYS_DIR" ] || [ ! -f "$SYS_DIR/inhibited" ] || [ ! -f "$SYS_DIR/capabilities/properties" ]; then
+    echo "Input device not found or lacks inhibit support: $DEV" >&2
+    exit 3
+fi
+
+# Verify INPUT_PROP_POINTING_STICK (bit 5 -> 0x20) so keyboards/buttons cannot be inhibited
+PROPS_HEX=$(cat "$SYS_DIR/capabilities/properties" | awk '{print $NF}')
+PROPS_DEC=$((0x${PROPS_HEX:-0}))
+if [ $((PROPS_DEC & 32)) -eq 0 ]; then
+    echo "Device $DEV is not a pointing stick (properties=0x$PROPS_HEX)" >&2
+    exit 4
+fi
+
+printf '%s\n' "$VAL" > "$SYS_DIR/inhibited"

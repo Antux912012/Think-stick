@@ -1,0 +1,41 @@
+# Maintainer: Antonio De Gaetano <antux912012@users.noreply.github.com>
+pkgname=think-stick
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="ThinkPad TrackPoint & Touchpad Manager for GNOME Wayland"
+arch=('x86_64')
+url="https://github.com/Antux912012/Think-stick"
+license=('GPL-3.0-or-later')
+depends=(
+    'gtk4>=4.18'
+    'libadwaita>=1.8'
+    'glib2>=2.80'
+    'polkit'
+    'hicolor-icon-theme'
+)
+makedepends=(
+    'meson>=0.62'
+    'ninja'
+    'vala>=0.56'
+    'pkgconf'
+    'gcc'
+    'gettext'
+)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/Antux912012/Think-stick/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/Think-stick-$pkgver"
+    arch-meson build
+    meson compile -C build
+}
+
+check() {
+    cd "$srcdir/Think-stick-$pkgver"
+    meson test -C build --print-errorlogs
+}
+
+package() {
+    cd "$srcdir/Think-stick-$pkgver"
+    DESTDIR="$pkgdir" meson install -C build
+}

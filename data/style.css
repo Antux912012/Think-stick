@@ -1,0 +1,25 @@
+/* Copyright (c) 2026 Antonio De Gaetano
+ * SPDX-License-Identifier: GPL-3.0-or-later */
+
+.thinkstick-visualizer {
+  background-color: var(--card-bg-color);
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+}
+
+.thinkstick-status-pill {
+  border-radius: 9999px;
+  padding: 4px 12px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.thinkstick-status-pill.enabled {
+  background-color: alpha(var(--success-color), 0.16);
+  color: var(--success-color);
+}
+
+.thinkstick-status-pill.disabled {
+  background-color: alpha(var(--error-color), 0.16);
+  color: var(--error-color);
+}

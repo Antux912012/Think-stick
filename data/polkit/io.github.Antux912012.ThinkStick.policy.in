@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Think-stick</vendor>
+  <vendor_url>https://github.com/Antux912012/Think-stick</vendor_url>
+  <action id="io.github.Antux912012.ThinkStick.inhibit">
+    <description>Enable or disable ThinkPad TrackPoint</description>
+    <message>Authentication is required to toggle TrackPoint hardware input</message>
+    <icon_name>io.github.Antux912012.ThinkStick</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@LIBEXECDIR@/thinkstick-inhibit-helper</annotate>
+  </action>
+</policyconfig>
