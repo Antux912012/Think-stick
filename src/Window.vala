@@ -269,7 +269,7 @@ namespace ThinkStick {
             // Page 3: Background & Panel Indicator
             var bg_page = new Adw.PreferencesPage ();
             var bg_group = new Adw.PreferencesGroup () {
-                title = "GNOME Panel & Background",
+                title = "GNOME Panel &amp; Background",
                 description = "Tray indicator and login autostart settings"
             };
 

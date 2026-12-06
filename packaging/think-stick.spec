@@ -1,5 +1,5 @@
 Name:           think-stick
-Version:        1.0.0
+Version:        0.0.2
 Release:        1%{?dist}
 Summary:        ThinkPad TrackPoint & Touchpad Manager for GNOME Wayland
 

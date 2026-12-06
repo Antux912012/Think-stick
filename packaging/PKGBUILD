@@ -1,6 +1,6 @@
 # Maintainer: Antonio De Gaetano <antux912012@users.noreply.github.com>
 pkgname=think-stick
-pkgver=1.0.0
+pkgver=0.0.2
 pkgrel=1
 pkgdesc="ThinkPad TrackPoint & Touchpad Manager for GNOME Wayland"
 arch=('x86_64')

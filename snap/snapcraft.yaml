@@ -20,7 +20,6 @@ apps:
     extensions: [gnome]
     plugs:
       - hardware-observe
-      - gsettings
 
 parts:
   think-stick:

@@ -125,15 +125,24 @@ namespace ThinkStick.Services {
             var root_props = new HashTable<string, Variant> (str_hash, str_equal);
             root_props.insert ("children-display", new Variant.string ("submenu"));
 
-            DbusMenuItem c1 = { 1, item_toggle, {} };
-            DbusMenuItem c2 = { 2, item_open, {} };
-            DbusMenuItem c3 = { 3, item_quit, {} };
-
-            Variant v1 = new Variant ("(ia{sv}av)", c1.id, c1.props, new VariantBuilder (new GLib.VariantType ("av")));
-            Variant v2 = new Variant ("(ia{sv}av)", c2.id, c2.props, new VariantBuilder (new GLib.VariantType ("av")));
-            Variant v3 = new Variant ("(ia{sv}av)", c3.id, c3.props, new VariantBuilder (new GLib.VariantType ("av")));
+            Variant v1 = build_menu_item_variant (1, item_toggle);
+            Variant v2 = build_menu_item_variant (2, item_open);
+            Variant v3 = build_menu_item_variant (3, item_quit);
 
             layout = { 0, root_props, { v1, v2, v3 } };
+        }
+
+        private static Variant build_menu_item_variant (int id, HashTable<string, Variant> props) {
+            var b = new VariantBuilder (new VariantType ("(ia{sv}av)"));
+            b.add ("i", id);
+            b.open (new VariantType ("a{sv}"));
+            props.foreach ((k, v) => {
+                b.add ("{sv}", k, v);
+            });
+            b.close ();
+            b.open (new VariantType ("av"));
+            b.close ();
+            return b.end ();
         }
 
         public bool AboutToShow (int id) throws GLib.Error {

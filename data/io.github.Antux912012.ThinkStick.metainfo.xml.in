@@ -27,9 +27,9 @@
     </p>
   </description>
   <releases>
-    <release version="1.0.0" date="2026-12-06">
+    <release version="0.0.2" date="2026-12-06">
       <description>
-        <p>Initial release of Think-stick with interactive TrackPoint visualizer, Wayland GSettings tuning, Polkit hardware inhibit helper, GNOME StatusNotifierItem panel indicator, and autostart support.</p>
+        <p>Fix Flatpak dconf GSettings backend, Snap strict confinement plugs, and GNOME Panel header markup.</p>
       </description>
     </release>
   </releases>
