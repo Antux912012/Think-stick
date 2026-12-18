@@ -15,3 +15,9 @@ meson setup build
 meson compile -C build
 meson test -C build --print-errorlogs
 ```
+
+---
+
+<p align="center">
+  <a href="https://lounge.ai/@antux912012"><img src="https://lounge.ai/api/badge/antux912012" alt="Antonio De Gaetano on AI Lounge" height="28"></a>
+</p>
