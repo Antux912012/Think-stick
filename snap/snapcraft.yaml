@@ -1,21 +1,30 @@
+# Snapcraft manifest for Think-stick (strict confinement on core26 + gnome extension).
+# Multi-arch (amd64, arm64) for remote snapcraft.io / Launchpad builds.
+# Plug notes:
+#   - gsettings is explicitly declared (required on core26).
+#   - hardware-observe is manual-connect by default on Snap Store:
+#       sudo snap connect think-stick:hardware-observe
 name: think-stick
+title: Think-stick
 base: core26
 adopt-info: think-stick
 grade: stable
 confinement: strict
+license: GPL-3.0-or-later
 icon: data/icons/io.github.Antux912012.ThinkStick_512x512.png
-
-platforms:
-  amd64:
-
 contact: https://github.com/Antux912012/Think-stick/issues
 issues: https://github.com/Antux912012/Think-stick/issues
 source-code: https://github.com/Antux912012/Think-stick
 website: https://github.com/Antux912012/Think-stick
 
+platforms:
+  amd64:
+  arm64:
+
 apps:
   think-stick:
     command: usr/bin/think-stick
+    desktop: usr/share/applications/io.github.Antux912012.ThinkStick.desktop
     common-id: io.github.Antux912012.ThinkStick
     extensions: [gnome]
     plugs:
@@ -41,3 +50,19 @@ parts:
       - ninja-build
       - pkg-config
       - valac
+    prime:
+      - -usr/lib/*/libglib-2.0*
+      - -usr/lib/*/libgobject-2.0*
+      - -usr/lib/*/libgio-2.0*
+      - -usr/lib/*/libgmodule-2.0*
+      - -usr/lib/*/libgtk-4*
+      - -usr/lib/*/libadwaita-1*
+      - -usr/lib/*/libcairo*
+      - -usr/lib/*/libpango*
+      - -usr/lib/*/libgdk_pixbuf*
+      - -usr/lib/*/libwayland*
+      - -usr/share/doc
+      - -usr/share/man
+      - -etc/X11
+      - -etc/apt
+      - -etc/dpkg
