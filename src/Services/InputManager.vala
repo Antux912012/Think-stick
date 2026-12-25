@@ -33,26 +33,48 @@ namespace ThinkStick.Services {
         public InputDeviceInfo? trackpoint_device { get; private set; default = null; }
         public InputDeviceInfo? touchpad_device { get; private set; default = null; }
         public bool sandboxed { get; private set; default = false; }
+        public bool is_flatpak { get; private set; default = false; }
+        public bool is_snap { get; private set; default = false; }
         public bool helper_available { get; private set; default = false; }
+        public bool sysfs_access_denied { get; private set; default = false; }
+        public bool stick_settings_available { get; private set; default = false; }
+        public bool touchpad_settings_available { get; private set; default = false; }
+        public bool gsettings_isolated { get; private set; default = false; }
 
         public signal void state_changed ();
 
         public InputManager () {
-            sandboxed = GLib.FileUtils.test ("/.flatpak-info", GLib.FileTest.EXISTS)
-                || GLib.Environment.get_variable ("SNAP") != null;
+            is_flatpak = GLib.FileUtils.test ("/.flatpak-info", GLib.FileTest.EXISTS);
+            is_snap = GLib.Environment.get_variable ("SNAP") != null;
+            sandboxed = is_flatpak || is_snap;
 
             string helper_path = Path.build_filename (ThinkStick.Config.LIBEXECDIR, "thinkstick-inhibit-helper");
             helper_available = !sandboxed
                 && GLib.FileUtils.test (helper_path, GLib.FileTest.IS_EXECUTABLE)
                 && GLib.Environment.find_program_in_path ("pkexec") != null;
 
+            string? backend_env = GLib.Environment.get_variable ("GSETTINGS_BACKEND");
+            if (is_flatpak && (backend_env == null || backend_env == "keyfile" || backend_env == "memory")) {
+                // org.gnome.Platform 50/51 does not bundle libdconfsettings.so, so
+                // GLib.Settings silently writes to a private per-app keyfile.
+                gsettings_isolated = true;
+            }
+
             var src = GLib.SettingsSchemaSource.get_default ();
             if (src != null) {
                 if (src.lookup ("org.gnome.desktop.peripherals.pointingstick", true) != null) {
                     stick_settings = new GLib.Settings ("org.gnome.desktop.peripherals.pointingstick");
+                    stick_settings_available = true;
+                    stick_settings.changed.connect ((key) => {
+                        state_changed ();
+                    });
                 }
                 if (src.lookup ("org.gnome.desktop.peripherals.touchpad", true) != null) {
                     touchpad_settings = new GLib.Settings ("org.gnome.desktop.peripherals.touchpad");
+                    touchpad_settings_available = true;
+                    touchpad_settings.changed.connect ((key) => {
+                        state_changed ();
+                    });
                 }
             }
 
@@ -86,6 +108,7 @@ namespace ThinkStick.Services {
         public void refresh_devices () {
             trackpoint_device = null;
             touchpad_device = null;
+            sysfs_access_denied = false;
 
             string base_dir = "/sys/class/input";
             try {
@@ -98,32 +121,44 @@ namespace ThinkStick.Services {
                     string props_path = Path.build_filename (dev_path, "capabilities", "properties");
                     if (!GLib.FileUtils.test (name_path, GLib.FileTest.EXISTS)) continue;
 
-                    string dev_name = "";
-                    GLib.FileUtils.get_contents (name_path, out dev_name);
-                    dev_name = dev_name.strip ();
+                    try {
+                        string dev_name = "";
+                        if (!GLib.FileUtils.get_contents (name_path, out dev_name)) {
+                            continue;
+                        }
+                        dev_name = dev_name.strip ();
 
-                    string props = "";
-                    if (GLib.FileUtils.test (props_path, GLib.FileTest.EXISTS)) {
-                        GLib.FileUtils.get_contents (props_path, out props);
-                    }
+                        string props = "";
+                        if (GLib.FileUtils.test (props_path, GLib.FileTest.EXISTS)) {
+                            GLib.FileUtils.get_contents (props_path, out props);
+                        }
 
-                    bool is_stick = is_pointing_stick_properties (props);
-                    bool inhibited = false;
-                    string inh_path = Path.build_filename (dev_path, "inhibited");
-                    if (GLib.FileUtils.test (inh_path, GLib.FileTest.EXISTS)) {
-                        string inh_raw = "0";
-                        GLib.FileUtils.get_contents (inh_path, out inh_raw);
-                        inhibited = (inh_raw.strip () == "1");
-                    }
+                        bool is_stick = is_pointing_stick_properties (props);
+                        bool inhibited = false;
+                        string inh_path = Path.build_filename (dev_path, "inhibited");
+                        if (GLib.FileUtils.test (inh_path, GLib.FileTest.EXISTS)) {
+                            string inh_raw = "0";
+                            if (GLib.FileUtils.get_contents (inh_path, out inh_raw)) {
+                                inhibited = (inh_raw.strip () == "1");
+                            }
+                        }
 
-                    if (is_stick && trackpoint_device == null) {
-                        trackpoint_device = new InputDeviceInfo (entry, dev_name, true, false, inhibited);
-                    } else if (!is_stick && dev_name.down ().contains ("touchpad") && touchpad_device == null) {
-                        touchpad_device = new InputDeviceInfo (entry, dev_name, false, true, inhibited);
+                        if (is_stick && trackpoint_device == null) {
+                            trackpoint_device = new InputDeviceInfo (entry, dev_name, true, false, inhibited);
+                        } else if (!is_stick && dev_name.down ().contains ("touchpad") && touchpad_device == null) {
+                            touchpad_device = new InputDeviceInfo (entry, dev_name, false, true, inhibited);
+                        }
+                    } catch (GLib.FileError fe) {
+                        if (fe is GLib.FileError.ACCES || fe is GLib.FileError.PERM) {
+                            sysfs_access_denied = true;
+                        }
+                        // Skip unreadable input entry and continue scanning others.
                     }
                 }
-            } catch (GLib.Error e) {
-                // Sysfs may be unavailable in minimal test containers
+            } catch (GLib.FileError e) {
+                if (e is GLib.FileError.ACCES || e is GLib.FileError.PERM) {
+                    sysfs_access_denied = true;
+                }
             }
         }
 
@@ -150,8 +185,8 @@ namespace ThinkStick.Services {
                     GLib.SubprocessFlags.NONE
                 );
                 yield proc.wait_check_async (null);
-                trackpoint_device.inhibited = !enabled;
-                Settings.get_default ().trackpoint_enabled = enabled;
+                refresh_devices ();
+                Settings.get_default ().trackpoint_enabled = is_trackpoint_enabled ();
                 state_changed ();
                 return true;
             } catch (GLib.Error e) {

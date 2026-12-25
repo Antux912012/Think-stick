@@ -19,6 +19,7 @@ apps:
     common-id: io.github.Antux912012.ThinkStick
     extensions: [gnome]
     plugs:
+      - gsettings
       - hardware-observe
 
 parts:

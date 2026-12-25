@@ -324,8 +324,18 @@ namespace ThinkStick {
             syncing_ui = true;
             var settings = ThinkStick.Services.Settings.get_default ();
 
-            if (!input_mgr.has_trackpoint ()) {
+            if (input_mgr.sysfs_access_denied) {
+                status_banner.title = input_mgr.is_snap
+                    ? "Connect hardware access: sudo snap connect think-stick:hardware-observe"
+                    : "Permission denied reading /sys/class/input";
+                status_banner.revealed = true;
+                stick_enable_row.sensitive = false;
+            } else if (!input_mgr.has_trackpoint ()) {
                 status_banner.title = "No ThinkPad TrackPoint detected in /sys/class/input";
+                status_banner.revealed = true;
+                stick_enable_row.sensitive = false;
+            } else if (input_mgr.gsettings_isolated) {
+                status_banner.title = "Flatpak runtime lacks host dconf backend; use .deb/.rpm/AUR for live Wayland tuning";
                 status_banner.revealed = true;
                 stick_enable_row.sensitive = false;
             } else if (!input_mgr.helper_available) {
@@ -336,6 +346,20 @@ namespace ThinkStick {
                 status_banner.revealed = false;
                 stick_enable_row.sensitive = true;
             }
+
+            bool stick_gs_ok = input_mgr.stick_settings_available && !input_mgr.gsettings_isolated;
+            preset_row.sensitive = stick_gs_ok;
+            stick_speed_scale.sensitive = stick_gs_ok;
+            accel_row.sensitive = stick_gs_ok;
+            scroll_row.sensitive = stick_gs_ok;
+
+            bool tp_gs_ok = input_mgr.touchpad_settings_available && !input_mgr.gsettings_isolated;
+            touchpad_mode_row.sensitive = tp_gs_ok;
+            touchpad_speed_scale.sensitive = tp_gs_ok;
+            touchpad_tap_row.sensitive = tp_gs_ok;
+            touchpad_dwt_row.sensitive = tp_gs_ok;
+
+            sni_svc.update_toggle_availability (input_mgr.helper_available && input_mgr.has_trackpoint ());
 
             bool enabled = input_mgr.is_trackpoint_enabled ();
             stick_enable_row.active = enabled;
@@ -380,8 +404,10 @@ namespace ThinkStick {
         private void update_background_capability (bool watcher_avail) {
             background_row.sensitive = watcher_avail;
             if (!watcher_avail) {
+                indicator_row.subtitle = "StatusNotifierWatcher not detected — install AppIndicator extension in GNOME Shell";
                 background_row.subtitle = "StatusNotifierWatcher not detected in GNOME Shell (window closes normally)";
             } else {
+                indicator_row.subtitle = "Requires AppIndicator / StatusNotifier support in GNOME Shell";
                 background_row.subtitle = "Keep indicator running when window is closed";
             }
         }

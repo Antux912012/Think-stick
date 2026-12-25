@@ -3,7 +3,7 @@
 
 id: io.github.Antux912012.ThinkStick
 runtime: org.gnome.Platform
-runtime-version: '50'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: think-stick
 
@@ -13,10 +13,11 @@ finish-args:
   - --socket=fallback-x11
   - --device=dri
   - --talk-name=org.kde.StatusNotifierWatcher
-  - --talk-name=org.freedesktop.portal.Background
   - --talk-name=ca.desrt.dconf
   - --filesystem=xdg-run/dconf
+  - --filesystem=xdg-config/dconf:ro
   - --filesystem=/sys/class/input:ro
+  - --filesystem=/sys/devices:ro
 
 modules:
   - name: think-stick

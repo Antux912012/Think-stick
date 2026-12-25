@@ -90,6 +90,7 @@ namespace ThinkStick.Services {
         public uint Version { get; set; default = 3; }
         public uint revision = 1;
         public bool trackpoint_enabled = true;
+        public bool toggle_available = false;
 
         public signal void LayoutUpdated (uint revision, int parent);
         public signal void toggle_trackpoint_requested ();
@@ -110,7 +111,7 @@ namespace ThinkStick.Services {
             item_toggle.insert ("toggle-type", new Variant.string ("checkmark"));
             item_toggle.insert ("toggle-state", new Variant.int32 (trackpoint_enabled ? 1 : 0));
             item_toggle.insert ("visible", new Variant.boolean (true));
-            item_toggle.insert ("enabled", new Variant.boolean (true));
+            item_toggle.insert ("enabled", new Variant.boolean (toggle_available));
 
             var item_open = new HashTable<string, Variant> (str_hash, str_equal);
             item_open.insert ("label", new Variant.string ("Open Think-stick"));
@@ -161,6 +162,13 @@ namespace ThinkStick.Services {
             revision++;
             LayoutUpdated (revision, 0);
         }
+
+        public void set_toggle_available (bool available) {
+            if (toggle_available == available) return;
+            toggle_available = available;
+            revision++;
+            LayoutUpdated (revision, 0);
+        }
     }
 
     public class StatusNotifierService : GLib.Object {
@@ -170,7 +178,6 @@ namespace ThinkStick.Services {
         private uint sni_reg_id = 0;
         private uint menu_reg_id = 0;
         private uint watcher_id = 0;
-        private string? unique_bus_name = null;
 
         public bool watcher_available { get; private set; default = false; }
 
@@ -214,7 +221,6 @@ namespace ThinkStick.Services {
                     menu_obj.quit_requested.connect (() => quit_requested ());
                     menu_reg_id = conn.register_object ("/MenuBar", menu_obj);
                 }
-                unique_bus_name = conn.get_unique_name ();
                 conn.call.begin (
                     "org.kde.StatusNotifierWatcher",
                     "/StatusNotifierWatcher",
@@ -224,7 +230,14 @@ namespace ThinkStick.Services {
                     null,
                     GLib.DBusCallFlags.NONE,
                     -1,
-                    null
+                    null,
+                    (obj, res) => {
+                        try {
+                            conn.call.end (res);
+                        } catch (GLib.Error reg_err) {
+                            warning ("RegisterStatusNotifierItem failed: %s", reg_err.message);
+                        }
+                    }
                 );
             } catch (GLib.Error e) {
                 warning ("Failed to register StatusNotifierItem: %s", e.message);
@@ -234,6 +247,10 @@ namespace ThinkStick.Services {
         public void update_trackpoint_state (bool enabled) {
             if (sni_item != null) sni_item.update_enabled (enabled);
             if (menu_obj != null) menu_obj.set_trackpoint_enabled (enabled);
+        }
+
+        public void update_toggle_availability (bool available) {
+            if (menu_obj != null) menu_obj.set_toggle_available (available);
         }
 
         public void stop () {

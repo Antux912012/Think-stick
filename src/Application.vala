@@ -32,12 +32,7 @@ namespace ThinkStick {
             sni_svc = new StatusNotifierService ();
 
             var settings = ThinkStick.Services.Settings.get_default ();
-            if (input_mgr.helper_available && input_mgr.has_trackpoint ()) {
-                bool desired = settings.trackpoint_enabled;
-                if (desired != input_mgr.is_trackpoint_enabled ()) {
-                    input_mgr.set_trackpoint_enabled_async.begin (desired);
-                }
-            }
+            sni_svc.update_toggle_availability (input_mgr.helper_available && input_mgr.has_trackpoint ());
 
             sni_svc.open_window_requested.connect (() => {
                 present_main_window ();
@@ -86,8 +81,19 @@ namespace ThinkStick {
         protected override void activate () {
             if (start_background) {
                 start_background = false;
-                hold ();
-                return;
+                var settings = ThinkStick.Services.Settings.get_default ();
+                if (settings.show_panel_indicator) {
+                    hold ();
+                    // Avoid staying headless forever if GNOME Shell lacks StatusNotifierWatcher.
+                    Timeout.add_seconds (3, () => {
+                        if (!sni_svc.watcher_available && main_win == null) {
+                            release ();
+                            present_main_window ();
+                        }
+                        return Source.REMOVE;
+                    });
+                    return;
+                }
             }
             present_main_window ();
         }

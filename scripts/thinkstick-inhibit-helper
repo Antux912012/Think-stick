@@ -11,7 +11,7 @@ DEV="$1"
 VAL="$2"
 
 case "$DEV" in
-    input[0-9]|input[0-9][0-9]|input[0-9][0-9][0-9]) ;;
+    input[0-9]|input[0-9][0-9]|input[0-9][0-9][0-9]|input[0-9][0-9][0-9][0-9]) ;;
     *)
         echo "Invalid input device name: $DEV" >&2
         exit 2
