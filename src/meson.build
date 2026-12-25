@@ -15,6 +15,7 @@ core_sources = files(
   'Services/Settings.vala',
   'Services/InputManager.vala',
   'Services/AutostartService.vala',
+  'Services/DependencyChecker.vala',
 )
 
 core_deps = [

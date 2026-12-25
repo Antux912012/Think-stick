@@ -1,3 +1,11 @@
+think-stick (0.0.3) unstable; urgency=medium
+
+  * Add distro-aware runtime dependency checker with copy/paste install commands.
+  * Deprecate Flatpak; add NixOS flake.nix and Snap core26 gsettings/hardware-observe support.
+  * Fix Background Portal Request::Response handling, sysfs EACCES diagnostics, and tray menu state.
+
+ -- Antonio De Gaetano <antux912012@users.noreply.github.com>  Fri, 25 Dec 2026 11:30:00 +0200
+
 think-stick (0.0.2) unstable; urgency=medium
 
   * Fix Flatpak dconf backend, Snap plugs, and PreferencesGroup Pango markup.

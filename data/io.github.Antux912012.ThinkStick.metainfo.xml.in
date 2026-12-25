@@ -27,6 +27,11 @@
     </p>
   </description>
   <releases>
+    <release version="0.0.3" date="2026-12-25">
+      <description>
+        <p>Add distro-aware runtime dependency checker with copy/paste install commands for Debian/Ubuntu, Fedora/RHEL, Arch/CachyOS, openSUSE, Alpine, and NixOS. Deprecate Flatpak in favor of Snap (core26), .deb, .rpm, AUR, and NixOS.</p>
+      </description>
+    </release>
     <release version="0.0.2" date="2026-12-06">
       <description>
         <p>Deprecate Flatpak in favor of Snap (core26 with gsettings and hardware-observe), .deb, .rpm, AUR, and NixOS flake. Fix Background Portal response handling, Snap sysfs permission diagnostics, tray menu availability, and background startup guard.</p>

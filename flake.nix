@@ -20,7 +20,7 @@
         {
           default = pkgs.stdenv.mkDerivation {
             pname = "think-stick";
-            version = "0.0.2";
+            version = "0.0.3";
 
             src = self;
 

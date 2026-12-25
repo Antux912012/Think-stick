@@ -14,6 +14,8 @@ namespace ThinkStick {
         private StickVisualizer visualizer;
 
         private Adw.Banner status_banner;
+        private Adw.PreferencesGroup deps_group;
+        private GLib.GenericArray<Gtk.Widget> dep_rows = new GLib.GenericArray<Gtk.Widget> ();
         private Adw.SwitchRow stick_enable_row;
         private Adw.ComboRow preset_row;
         private Gtk.Scale stick_speed_scale;
@@ -205,6 +207,14 @@ namespace ThinkStick {
             stick_group.add (scroll_row);
 
             stick_box.append (stick_group);
+
+            deps_group = new Adw.PreferencesGroup () {
+                title = "Missing Dependencies &amp; Setup",
+                description = "Copy and run the command for your distro to enable all features",
+                visible = false
+            };
+            stick_box.append (deps_group);
+
             stick_clamp.child = stick_box;
             stick_scroll.child = stick_clamp;
             view_stack.add_titled_with_icon (stick_scroll, "stick", "Stick", "input-mouse-symbolic");
@@ -390,7 +400,41 @@ namespace ThinkStick {
             update_background_capability (sni_svc.watcher_available);
 
             sni_svc.update_trackpoint_state (enabled);
+            refresh_dependency_rows ();
             syncing_ui = false;
+        }
+
+        private void refresh_dependency_rows () {
+            for (int i = 0; i < dep_rows.length; i++) {
+                deps_group.remove (dep_rows[i]);
+            }
+            dep_rows.remove_range (0, dep_rows.length);
+
+            var missing = DependencyChecker.check (input_mgr, sni_svc.watcher_available);
+            deps_group.visible = (missing.length > 0);
+            for (int i = 0; i < missing.length; i++) {
+                var item = missing[i];
+                string cmd = item.command;
+                var row = new Adw.ActionRow () {
+                    title = GLib.Markup.escape_text (item.label),
+                    subtitle = GLib.Markup.escape_text (item.reason + "\n" + cmd)
+                };
+                var copy_btn = new Gtk.Button.from_icon_name ("edit-copy-symbolic") {
+                    valign = Gtk.Align.CENTER,
+                    tooltip_text = "Copy command"
+                };
+                copy_btn.add_css_class ("flat");
+                copy_btn.clicked.connect (() => {
+                    var display = Gdk.Display.get_default ();
+                    if (display != null) {
+                        display.get_clipboard ().set_text (cmd);
+                        toast_overlay.add_toast (new Adw.Toast ("Command copied to clipboard"));
+                    }
+                });
+                row.add_suffix (copy_btn);
+                deps_group.add (row);
+                dep_rows.add (row);
+            }
         }
 
         private void sync_preset_dropdown () {
@@ -409,6 +453,9 @@ namespace ThinkStick {
             } else {
                 indicator_row.subtitle = "Requires AppIndicator / StatusNotifier support in GNOME Shell";
                 background_row.subtitle = "Keep indicator running when window is closed";
+            }
+            if (!syncing_ui) {
+                refresh_dependency_rows ();
             }
         }
     }
