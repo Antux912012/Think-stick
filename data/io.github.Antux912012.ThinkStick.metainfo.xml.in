@@ -21,15 +21,15 @@
       and autostart support.
     </p>
     <p>
-      On native system packages (.deb, .rpm, AUR), Think-stick also provides
+      On native system packages (.deb, .rpm, AUR, NixOS), Think-stick also provides
       hardware TrackPoint enable/disable via Polkit-authorized sysfs input
-      inhibition.
+      inhibition. Flatpak is deprecated in favor of Snap and native packages.
     </p>
   </description>
   <releases>
     <release version="0.0.2" date="2026-12-06">
       <description>
-        <p>Fix Flatpak dconf GSettings backend, Snap strict confinement plugs, and GNOME Panel header markup.</p>
+        <p>Deprecate Flatpak in favor of Snap (core26 with gsettings and hardware-observe), .deb, .rpm, AUR, and NixOS flake. Fix Background Portal response handling, Snap sysfs permission diagnostics, tray menu availability, and background startup guard.</p>
       </description>
     </release>
   </releases>
